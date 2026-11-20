@@ -591,7 +591,7 @@ class Registrar(Specialist):
                 - Copy requirements.txt and install deps first (layer caching).
                 - Copy source code.
                 - Expose port 8000.
-                - CMD: uvicorn main:app --host 0.0.0.0 --port 8000
+                - CMD: uvicorn main:app --host 127.0.0.1 --port 8000 (bind 0.0.0.0 only inside isolated containers)
                 - Use non-root user.
                 """
             else:
