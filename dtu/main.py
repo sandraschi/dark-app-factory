@@ -19,7 +19,6 @@ import logging
 import os
 import time
 import uuid
-from typing import Dict, List, Optional
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -39,7 +38,7 @@ app = FastAPI(
 # =====================================================================
 # Request log -- record all incoming requests for audit
 # =====================================================================
-request_log: List[Dict] = []
+request_log: list[dict] = []
 
 
 @app.middleware("http")
@@ -177,7 +176,7 @@ async def health():
 class PaymentIntent(BaseModel):
     amount: int
     currency: str = "usd"
-    payment_method_types: List[str] = ["card"]
+    payment_method_types: list[str] = ["card"]
 
 
 @app.post("/stripe/v1/payment_intents")
@@ -220,7 +219,7 @@ async def get_balance():
 class UserCredentials(BaseModel):
     email: str
     password: str
-    name: Optional[str] = None
+    name: str | None = None
 
 
 MOCK_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtb2NrX3VzZXIiLCJleHAiOjk5OTk5OTk5OTl9.mock_signature"
@@ -265,7 +264,7 @@ class EmailRequest(BaseModel):
     to: str
     subject: str
     body: str
-    from_email: Optional[str] = "noreply@dtu.local"
+    from_email: str | None = "noreply@dtu.local"
 
 
 @app.post("/email/send")
@@ -356,10 +355,7 @@ async def get_weather(city: str = "Vienna", units: str = "metric"):
 async def get_forecast(city: str = "Vienna", days: int = 5):
     return {
         "city": city,
-        "forecast": [
-            {"day": i + 1, "high": 20 + i, "low": 10 + i, "condition": "Cloudy"}
-            for i in range(days)
-        ],
+        "forecast": [{"day": i + 1, "high": 20 + i, "low": 10 + i, "condition": "Cloudy"} for i in range(days)],
     }
 
 
@@ -502,7 +498,7 @@ MOCK_PUZZLES = [
 
 
 @app.get("/puzzles/list")
-async def list_puzzles(puzzle_type: Optional[str] = None, limit: int = 10):
+async def list_puzzles(puzzle_type: str | None = None, limit: int = 10):
     items = MOCK_PUZZLES
     if puzzle_type:
         items = [p for p in items if p.get("type") == puzzle_type]
@@ -523,11 +519,7 @@ async def get_puzzle(puzzle_id: str):
 @app.post("/tiktok/upload")
 async def tiktok_upload(request: Request):
     try:
-        (
-            await request.json()
-            if "application/json" in request.headers.get("content-type", "")
-            else {}
-        )
+        (await request.json() if "application/json" in request.headers.get("content-type", "") else {})
     except Exception:
         pass
     vid = f"tiktok_{uuid.uuid4().hex[:12]}"
@@ -545,11 +537,7 @@ async def tiktok_video(video_id: str):
 @app.post("/youtube/videos")
 async def youtube_upload(request: Request):
     try:
-        body = (
-            await request.json()
-            if "application/json" in request.headers.get("content-type", "")
-            else {}
-        )
+        body = await request.json() if "application/json" in request.headers.get("content-type", "") else {}
     except Exception:
         body = {}
     vid = f"yt_{uuid.uuid4().hex[:11]}"
@@ -586,4 +574,4 @@ async def youtube_list(part: str = "snippet", max_results: int = 5):
 # =====================================================================
 if __name__ == "__main__":
     logger.info("Starting Digital Twin Universe on port %d", DTU_PORT)
-    uvicorn.run(app, host="0.0.0.0", port=DTU_PORT)
+    uvicorn.run(app, host="127.0.0.1", port=DTU_PORT)
