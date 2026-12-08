@@ -8,7 +8,7 @@ if ($Headless -and ($Host.UI.RawUI.WindowTitle -notmatch 'Hidden')) {
 $WindowStyle = if ($Headless) { 'Hidden' } else { 'Normal' }
 # ------------------------------
 
-# Dark App Factory â€" embedded MCP HTTP (fleet / local)
+# Dark App Factory - embedded MCP HTTP (fleet / local)
 $ErrorActionPreference = "Stop"
 $McpPort = 10739
 $RepoRoot = Split-Path -Parent $PSScriptRoot
